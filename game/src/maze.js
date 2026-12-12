@@ -33,8 +33,12 @@ function paintFloor(r,g) {
       const u=x+(rng()-.5)*size*.72,v=y+(rng()-.5)*size*.72;
       oval(u,v,1+rng()*2,1,'#a0d7d022',rng()*3);
     }
-    if(passages(r.m,i).length===1 && i!==r.m.exit && i!==r.m.start && !r.m.flowers.includes(i)) {
-      const d=passages(r.m,i)[0];
+    // One set bit means one open direction. Read the live mask so a cut
+    // removes the dead-end stripes immediately, without allocating a list per tile.
+    const mask=r.m.edges[i];
+    const deadEnd=mask!==0 && (mask & (mask-1))===0;
+    if(deadEnd && i!==r.m.exit && i!==r.m.start && !r.m.flowers.includes(i)) {
+      const d=Math.log2(mask);
       ctx.save();ctx.translate(x,y);ctx.rotate(d*Math.PI/2);
       for(let k=0;k<3;k++) line(-7+k*5,8,-3+k*5,14,2.4,'#fd8879b0');
       ctx.restore();
